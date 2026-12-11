@@ -46,31 +46,50 @@ export function ModerationList({ initialItems }: { initialItems: ModerationItem[
   }
 
   if (!items.length) {
-    return <Card className="p-8 text-sm text-slate-500">The moderation queue is empty.</Card>;
+    return (
+      <Card className="border-dashed bg-transparent px-6 py-12 text-center shadow-none">
+        <h3 className="font-serif text-xl text-ink">The moderation queue is empty</h3>
+        <p className="mt-2 text-sm text-muted">New submissions will appear here for review.</p>
+      </Card>
+    );
   }
 
   return (
     <div className="space-y-4">
-      {message && <p className="rounded-lg bg-brand-50 p-3 text-sm text-brand-800">{message}</p>}
+      {message && (
+        <p role="status" aria-live="polite" className="rounded-md bg-brand-50 p-3 text-sm text-brand-800">
+          {message}
+        </p>
+      )}
       {items.map((item) => (
         <Card key={item.id} className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-slate-900">{item.app_name}</h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <h3 className="font-serif text-xl text-ink">{item.app_name}</h3>
+              <p className="mt-1 text-xs text-muted">
                 Submitted {new Date(item.created_at).toLocaleDateString()}
               </p>
-              <p className="mt-3 text-sm text-slate-600">{item.short_summary}</p>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{item.problem_statement}</p>
+              <p className="mt-3 text-sm leading-6 text-muted">{item.short_summary}</p>
+              <p className="mt-2 text-sm leading-6 text-muted">{item.problem_statement}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" disabled={busy === item.id} onClick={() => decide(item.id, "approve")}>
                 Approve
               </Button>
-              <Button size="sm" variant="secondary" disabled={busy === item.id} onClick={() => decide(item.id, "reject")}>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={busy === item.id}
+                onClick={() => decide(item.id, "reject")}
+              >
                 Reject
               </Button>
-              <Button size="sm" variant="ghost" disabled={busy === item.id} onClick={() => decide(item.id, "archive")}>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy === item.id}
+                onClick={() => decide(item.id, "archive")}
+              >
                 Archive
               </Button>
             </div>

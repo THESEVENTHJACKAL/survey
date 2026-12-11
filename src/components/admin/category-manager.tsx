@@ -74,22 +74,28 @@ export function CategoryManager() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <section>
-        <h3 className="mb-4 text-lg font-semibold text-slate-900">Existing categories</h3>
+        <h3 className="mb-4 font-serif text-xl text-ink">Existing categories</h3>
         {categories.length ? (
-          <Card className="divide-y divide-slate-100 overflow-hidden">
+          <Card className="divide-y divide-line overflow-hidden">
             {categories.map((category) => (
               <div key={category.id} className="flex items-start justify-between gap-4 p-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-slate-900">{category.name}</p>
-                    <Badge className={category.is_active ? "bg-emerald-50 text-emerald-700" : ""}>
+                    <p className="font-medium text-ink">{category.name}</p>
+                    <Badge
+                      className={
+                        category.is_active
+                          ? "bg-brand-50 text-brand-700"
+                          : "bg-slate-100 text-muted"
+                      }
+                    >
                       {category.is_active ? "Active" : "Hidden"}
                     </Badge>
                   </div>
                   {category.description && (
-                    <p className="mt-1 text-sm text-slate-500">{category.description}</p>
+                    <p className="mt-1 text-sm text-muted">{category.description}</p>
                   )}
                 </div>
                 <Button
@@ -108,12 +114,14 @@ export function CategoryManager() {
             ))}
           </Card>
         ) : (
-          <Card className="p-8 text-sm text-slate-500">No categories found.</Card>
+          <Card className="border-dashed bg-transparent p-8 text-sm text-muted shadow-none">
+            No categories found.
+          </Card>
         )}
       </section>
 
       <section>
-        <h3 className="mb-4 text-lg font-semibold text-slate-900">
+        <h3 className="mb-4 font-serif text-xl text-ink">
           {editingId ? "Edit category" : "New category"}
         </h3>
         <Card className="p-5">
@@ -138,12 +146,12 @@ export function CategoryManager() {
                 onChange={(event) => setDescription(event.target.value)}
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(event) => setIsActive(event.target.checked)}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded border-line accent-brand-700"
               />
               Available during submission and filtering
             </label>
@@ -157,7 +165,11 @@ export function CategoryManager() {
                 </Button>
               )}
             </div>
-            {message && <p className="text-sm text-brand-700">{message}</p>}
+            {message && (
+              <p role="status" aria-live="polite" className="text-sm text-brand-700">
+                {message}
+              </p>
+            )}
           </form>
         </Card>
       </section>

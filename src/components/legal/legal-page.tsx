@@ -16,12 +16,17 @@ export function LegalPage({
   return (
     <PageContainer className="max-w-3xl py-12">
       <PageHeader title={title} description={intro} />
-      <p className="mb-6 text-xs text-slate-400">Last updated {updated}</p>
-      <Card className="space-y-6 p-7">
-        {sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="font-semibold text-slate-900">{section.heading}</h2>
-            <p className="mt-2 leading-7 text-slate-600">{section.body}</p>
+      <p className="mb-6 text-xs text-muted">Last updated {updated}</p>
+      <Card className="divide-y divide-line p-7">
+        {sections.map((section, index) => (
+          <section key={section.heading} className="py-6 first:pt-0 last:pb-0">
+            <div className="flex items-baseline gap-3">
+              <span className="font-serif text-sm text-brand-500">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h2 className="font-serif text-lg text-ink">{section.heading}</h2>
+            </div>
+            <p className="mt-2 pl-7 text-sm leading-7 text-muted">{section.body}</p>
           </section>
         ))}
       </Card>

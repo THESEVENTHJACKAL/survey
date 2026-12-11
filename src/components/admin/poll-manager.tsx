@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Poll, PollStatus } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/field";
@@ -98,22 +98,22 @@ export function PollManager() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <section>
-        <h3 className="mb-4 text-lg font-semibold text-slate-900">Scheduled polls</h3>
+        <h3 className="mb-4 font-serif text-xl text-ink">Scheduled polls</h3>
         {polls.length ? (
-          <Card className="divide-y divide-slate-100 overflow-hidden">
+          <Card className="divide-y divide-line overflow-hidden">
             {polls.map((poll) => (
               <div key={poll.id} className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium text-slate-900">{poll.title}</p>
-                  <Badge className="capitalize">{poll.status ?? "unknown"}</Badge>
+                  <p className="font-medium text-ink">{poll.title}</p>
+                  <StatusBadge status={poll.status ?? "closed"} />
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted">
                   {new Date(poll.starts_at).toLocaleString()} – {new Date(poll.ends_at).toLocaleString()}
                 </p>
-                {poll.description && <p className="mt-2 text-sm text-slate-600">{poll.description}</p>}
-                <p className="mt-2 text-xs text-slate-500">
+                {poll.description && <p className="mt-2 text-sm text-muted">{poll.description}</p>}
+                <p className="mt-2 text-xs text-muted">
                   Results {poll.results_visibility === "live" ? "visible live" : "after close"}
                   {poll.allow_vote_change ? " · vote can be changed" : ""}
                 </p>
@@ -121,12 +121,14 @@ export function PollManager() {
             ))}
           </Card>
         ) : (
-          <Card className="p-8 text-sm text-slate-500">No polls scheduled yet.</Card>
+          <Card className="border-dashed bg-transparent p-8 text-sm text-muted shadow-none">
+            No polls scheduled yet.
+          </Card>
         )}
       </section>
 
       <section>
-        <h3 className="mb-4 text-lg font-semibold text-slate-900">Create a poll</h3>
+        <h3 className="mb-4 font-serif text-xl text-ink">Create a poll</h3>
         <Card className="p-5">
           <form onSubmit={onSubmit} className="space-y-4">
             <div>
@@ -194,24 +196,30 @@ export function PollManager() {
                 }
               >
                 {ideas.map((idea) => (
-                  <option key={idea.id} value={idea.id}>{idea.app_name}</option>
+                  <option key={idea.id} value={idea.id}>
+                    {idea.app_name}
+                  </option>
                 ))}
               </Select>
-              <p className="mt-1 text-xs text-slate-400">Hold Ctrl/Cmd to select several.</p>
+              <p className="mt-1 text-xs text-muted">Hold Ctrl/Cmd to select several.</p>
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={allowChange}
                 onChange={(event) => setAllowChange(event.target.checked)}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded border-line accent-brand-700"
               />
               Allow participants to change their vote
             </label>
             <Button type="submit" size="sm" disabled={pending}>
               {pending ? "Creating…" : "Create poll"}
             </Button>
-            {message && <p className="text-sm text-brand-700">{message}</p>}
+            {message && (
+              <p role="status" aria-live="polite" className="text-sm text-brand-700">
+                {message}
+              </p>
+            )}
           </form>
         </Card>
       </section>

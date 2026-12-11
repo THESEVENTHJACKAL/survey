@@ -80,7 +80,13 @@ export function ReportButton({ ideaId }: { ideaId: string }) {
         </Card>
       )}
       {message && (
-        <p className={`mt-2 text-sm ${error ? "text-red-600" : "text-brand-700"}`}>{message}</p>
+        <p
+          role="status"
+          aria-live="polite"
+          className={`mt-2 text-sm ${error ? "text-red-700" : "text-brand-700"}`}
+        >
+          {message}
+        </p>
       )}
     </div>
   );

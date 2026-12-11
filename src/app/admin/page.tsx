@@ -15,12 +15,13 @@ export default async function AdminPage() {
 
   return (
     <section>
-      <h2 className="mb-6 text-2xl font-semibold text-slate-900">Overview</h2>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pending review" value={pending.count ?? 0} />
-        <StatCard label="Approved ideas" value={approved.count ?? 0} />
-        <StatCard label="Valid votes" value={votes.count ?? 0} />
-        <StatCard label="Participants" value={participants.count ?? 0} />
+      <h2 className="font-serif text-2xl text-ink">Overview</h2>
+      <p className="mt-1 text-sm text-muted">A live snapshot of platform activity.</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Pending review" value={pending.count ?? 0} hint="Awaiting a decision" />
+        <StatCard label="Approved ideas" value={approved.count ?? 0} hint="Public on the board" />
+        <StatCard label="Valid votes" value={votes.count ?? 0} hint="Across all polls" />
+        <StatCard label="Participants" value={participants.count ?? 0} hint="Registered accounts" />
       </div>
     </section>
   );

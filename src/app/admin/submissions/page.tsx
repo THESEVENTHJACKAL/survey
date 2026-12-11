@@ -15,9 +15,11 @@ export default async function SubmissionsPage() {
 
   return (
     <section>
-      <h2 className="mb-2 text-2xl font-semibold text-slate-900">Moderation queue</h2>
-      <p className="mb-6 text-sm text-slate-600">Oldest pending submissions first.</p>
-      <ModerationList initialItems={data ?? []} />
+      <h2 className="font-serif text-2xl text-ink">Moderation queue</h2>
+      <p className="mt-1 text-sm text-muted">Oldest pending submissions first.</p>
+      <div className="mt-6">
+        <ModerationList initialItems={data ?? []} />
+      </div>
     </section>
   );
 }

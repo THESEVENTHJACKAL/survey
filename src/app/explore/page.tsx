@@ -23,6 +23,7 @@ export default async function ExplorePage({
     category: params.category,
     platform: params.platform,
   });
+  const filtered = Boolean(params.q || params.category || params.platform);
 
   return (
     <PageContainer className="py-12">
@@ -32,10 +33,10 @@ export default async function ExplorePage({
         description="Browse approved app concepts submitted by the community."
       />
 
-      <form className="mb-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:grid-cols-3">
+      <form className="mb-10 grid gap-5 rounded-lg border border-line bg-white p-5 shadow-card sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end">
         <div>
           <Label htmlFor="q">Search</Label>
-          <Input id="q" name="q" placeholder="App name or keyword" defaultValue={params.q} />
+          <Input id="q" name="q" placeholder="App name or keyword…" defaultValue={params.q} />
         </div>
         <div>
           <Label htmlFor="category">Category</Label>
@@ -59,10 +60,22 @@ export default async function ExplorePage({
             ))}
           </Select>
         </div>
-        <div className="sm:col-span-3">
-          <Button type="submit" size="sm">Apply filters</Button>
-        </div>
+        <Button type="submit" className="w-full lg:w-auto">
+          Apply filters
+        </Button>
       </form>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {visible.length} {visible.length === 1 ? "idea" : "ideas"}
+          {filtered ? " match these filters" : " on the board"}
+        </p>
+        {filtered && (
+          <Link href="/explore" className="text-sm font-medium text-brand-700 hover:text-brand-900">
+            Clear filters
+          </Link>
+        )}
+      </div>
 
       {visible.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -82,7 +95,11 @@ export default async function ExplorePage({
         <EmptyState
           title="No ideas found"
           description="Try different filters, or submit the first idea in this category."
-          action={<Button asChild><Link href="/submit">Submit an Idea</Link></Button>}
+          action={
+            <Button asChild>
+              <Link href="/submit">Submit an Idea</Link>
+            </Button>
+          }
         />
       )}
     </PageContainer>

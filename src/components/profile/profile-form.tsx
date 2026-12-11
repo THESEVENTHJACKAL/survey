@@ -56,56 +56,124 @@ export function ProfileForm({ initial }: { initial: Profile }) {
   }
 
   return (
-    <Card className="p-6">
-      <form onSubmit={onSubmit} className="space-y-5">
-        <div>
-          <Label htmlFor="fullName">Full name</Label>
-          <Input id="fullName" value={fullName} minLength={2} required onChange={(e) => setFullName(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="displayName">Display name <span className="text-slate-400">(optional)</span></Label>
-          <Input id="displayName" value={displayName} maxLength={60} onChange={(e) => setDisplayName(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="country">Country</Label>
-          <Input id="country" value={country} minLength={2} required onChange={(e) => setCountry(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="phone">Phone number <span className="text-slate-400">(optional)</span></Label>
-          <Input id="phone" type="tel" value={phoneNumber} maxLength={30} onChange={(e) => setPhoneNumber(e.target.value)} />
-        </div>
-        <div>
-          <Label htmlFor="idType">Means of identification <span className="text-slate-400">(optional)</span></Label>
-          <Select id="idType" value={idType} onChange={(e) => setIdType(e.target.value)}>
-            <option value="">None</option>
-            <option value="national_id">National identity card</option>
-            <option value="passport">International passport</option>
-            <option value="drivers_licence">Driver&apos;s licence</option>
-            <option value="voters_card">Voter&apos;s card</option>
-            <option value="other">Other</option>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="idNumber">Identification number <span className="text-slate-400">(optional)</span></Label>
-          <Input id="idNumber" value={idNumber} maxLength={120} onChange={(e) => setIdNumber(e.target.value)} />
-        </div>
-        <label className="flex items-start gap-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300"
-          />
-          <span>
-            I consent to AppVision storing the identification details above for the documented
-            verification need. Consent is required before those details can be saved and can be
-            withdrawn here at any time.
-          </span>
-        </label>
-        <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</Button>
+    <Card className="p-6 sm:p-8">
+      <form onSubmit={onSubmit} className="space-y-8">
+        <section>
+          <h2 className="font-serif text-xl text-ink">Basic details</h2>
+          <p className="mt-1 text-sm text-muted">
+            Used to identify your submissions to moderators. Only your display name is ever shown
+            publicly, and even that is optional.
+          </p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="fullName">Full name</Label>
+              <Input
+                id="fullName"
+                value={fullName}
+                autoComplete="name"
+                minLength={2}
+                required
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="displayName">
+                Display name <span className="font-normal text-muted">(optional)</span>
+              </Label>
+              <Input
+                id="displayName"
+                value={displayName}
+                autoComplete="nickname"
+                maxLength={60}
+                onChange={(e) => setDisplayName(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="country">Country</Label>
+              <Input
+                id="country"
+                value={country}
+                autoComplete="country-name"
+                minLength={2}
+                required
+                onChange={(e) => setCountry(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="phone">
+                Phone number <span className="font-normal text-muted">(optional)</span>
+              </Label>
+              <Input
+                id="phone"
+                type="tel"
+                value={phoneNumber}
+                autoComplete="tel"
+                maxLength={30}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-line pt-7">
+          <h2 className="font-serif text-xl text-ink">Optional identification</h2>
+          <p className="mt-1 text-sm text-muted">
+            Only collect what the survey actually needs. These fields are never shown publicly and
+            are excluded from exports.
+          </p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="idType">
+                Means of identification <span className="font-normal text-muted">(optional)</span>
+              </Label>
+              <Select id="idType" value={idType} onChange={(e) => setIdType(e.target.value)}>
+                <option value="">None</option>
+                <option value="national_id">National identity card</option>
+                <option value="passport">International passport</option>
+                <option value="drivers_licence">Driver&apos;s licence</option>
+                <option value="voters_card">Voter&apos;s card</option>
+                <option value="other">Other</option>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="idNumber">
+                Identification number <span className="font-normal text-muted">(optional)</span>
+              </Label>
+              <Input
+                id="idNumber"
+                value={idNumber}
+                maxLength={120}
+                onChange={(e) => setIdNumber(e.target.value)}
+              />
+            </div>
+          </div>
+          <label className="mt-5 flex items-start gap-3 rounded-md border border-line bg-paper/60 p-4 text-sm leading-6 text-ink">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-line accent-brand-700"
+            />
+            <span>
+              I consent to AppVision storing the identification details above for the documented
+              verification need. Consent is required before those details can be saved and can be
+              withdrawn here at any time.
+            </span>
+          </label>
+        </section>
+
+        <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
+          <Button type="submit" disabled={pending}>
+            {pending ? "Saving…" : "Save changes"}
+          </Button>
           {message && (
-            <p className={`text-sm ${error ? "text-red-600" : "text-brand-700"}`}>{message}</p>
+            <p
+              role="status"
+              aria-live="polite"
+              className={`text-sm ${error ? "text-red-700" : "text-brand-700"}`}
+            >
+              {message}
+            </p>
           )}
         </div>
       </form>

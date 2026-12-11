@@ -10,10 +10,10 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <Card className="p-5">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+    <Card className="border-t-2 border-t-brand-600 p-5">
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="mt-3 font-serif text-4xl tabular-nums text-ink">{value}</p>
+      {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
     </Card>
   );
 }

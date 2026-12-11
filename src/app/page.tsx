@@ -3,10 +3,9 @@ import { ArrowRight, Compass, Lightbulb, Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageContainer } from "@/components/layout/page-container";
-import { StatCard } from "@/components/common/stat-card";
 import { IdeaCard } from "@/components/common/idea-card";
 import { CATEGORIES } from "@/lib/constants";
-import { getPlatformStats, listApprovedIdeas } from "@/lib/data/ideas";
+import { getPlatformStats, searchApprovedIdeas } from "@/lib/data/ideas";
 
 export const dynamic = "force-dynamic";
 
@@ -17,24 +16,29 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const [stats, ideas] = await Promise.all([getPlatformStats(), listApprovedIdeas()]);
+  const [stats, ideas] = await Promise.all([getPlatformStats(), searchApprovedIdeas({})]);
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
-        <PageContainer className="grid gap-12 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+      <section className="border-b border-line">
+        <PageContainer className="grid gap-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-24">
           <div>
-            <Badge className="mb-5 bg-brand-50 text-brand-700">Community idea research</Badge>
-            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-              What does your <span className="text-brand-600">perfect app</span> look like?
+            <p className="flex items-center gap-3 text-sm text-muted">
+              <span className="h-px w-8 bg-brand-500" aria-hidden="true" />
+              Community app research
+            </p>
+            <h1 className="mt-5 max-w-3xl text-balance font-serif text-5xl leading-[1.02] text-ink sm:text-6xl lg:text-7xl">
+              What does your perfect app look like?
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
+            <p className="mt-6 max-w-xl text-pretty text-lg leading-8 text-muted">
               Describe the app you wish existed, explore ideas from other people, and vote for the
               concepts you believe are most valuable.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <Link href="/submit">Submit an Idea <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link href="/submit">
+                  Submit an Idea <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
                 <Link href="/explore">Explore Ideas</Link>
@@ -42,41 +46,60 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-8 shadow-card">
-            <p className="text-sm font-medium text-brand-700">The core loop</p>
-            <div className="mt-6 space-y-6">
+          <div className="rounded-lg border border-line bg-white p-6 shadow-card">
+            <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+              <h2 className="font-serif text-xl text-ink">How it works</h2>
+              <Badge>3 steps</Badge>
+            </div>
+            <ol className="mt-5 space-y-5">
               {steps.map((step, index) => (
-                <div key={step.title} className="flex gap-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm">
-                    <step.icon size={18} aria-hidden="true" />
+                <li key={step.title} className="flex gap-4">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-brand-200 bg-brand-50 font-serif text-sm text-brand-800">
+                    {index + 1}
                   </span>
                   <div>
-                    <p className="font-medium text-slate-900">
-                      {index + 1}. {step.title}
-                    </p>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">{step.text}</p>
+                    <p className="font-medium text-ink">{step.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
+            <Button asChild variant="secondary" className="mt-6 w-full">
+              <Link href="/submit">Start with an idea</Link>
+            </Button>
           </div>
         </PageContainer>
       </section>
 
-      <PageContainer className="py-14">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Approved ideas" value={stats.ideas} hint="Live platform data" />
-          <StatCard label="Participants" value={stats.participants} hint="Registered accounts" />
-          <StatCard label="Votes cast" value={stats.votes} hint="Valid poll votes" />
-        </div>
-
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Recently approved</h2>
-            <p className="mt-1 text-sm text-slate-600">A selection of the latest community ideas.</p>
+      <PageContainer className="py-12">
+        <dl className="grid divide-y divide-line border-b border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="py-6 sm:pr-6">
+            <dt className="text-xs font-medium text-muted">Approved ideas</dt>
+            <dd className="mt-1 font-serif text-4xl tabular-nums text-ink">{stats.ideas}</dd>
+            <p className="mt-1 text-xs text-muted">Live platform data</p>
           </div>
-          <Link href="/explore" className="text-sm font-medium text-brand-700 hover:text-brand-900">
-            Browse all ideas →
+          <div className="py-6 sm:px-6">
+            <dt className="text-xs font-medium text-muted">Participants</dt>
+            <dd className="mt-1 font-serif text-4xl tabular-nums text-ink">{stats.participants}</dd>
+            <p className="mt-1 text-xs text-muted">Registered accounts</p>
+          </div>
+          <div className="py-6 sm:pl-6">
+            <dt className="text-xs font-medium text-muted">Votes cast</dt>
+            <dd className="mt-1 font-serif text-4xl tabular-nums text-ink">{stats.votes}</dd>
+            <p className="mt-1 text-xs text-muted">Valid poll votes</p>
+          </div>
+        </dl>
+
+        <div className="mt-14 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-serif text-3xl text-ink">Recently approved</h2>
+            <p className="mt-2 text-sm text-muted">A selection of the latest community ideas.</p>
+          </div>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
+          >
+            Browse all ideas <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
 
@@ -88,29 +111,41 @@ export default async function HomePage() {
                 id={idea.id}
                 appName={idea.app_name}
                 shortSummary={idea.short_summary}
-                category="Idea"
+                category={idea.category_name}
                 createdAt={idea.created_at}
+                voteCount={Number(idea.vote_count)}
               />
             ))}
           </div>
         ) : (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-            No ideas have been approved yet. Be the first to submit one.
+          <div className="mt-6 rounded-lg border border-dashed border-line bg-white/60 p-10 text-center">
+            <p className="font-serif text-xl text-ink">No ideas have been approved yet.</p>
+            <p className="mt-2 text-sm text-muted">Be the first to put a concept on the board.</p>
+            <Button asChild className="mt-5">
+              <Link href="/submit">Submit an Idea</Link>
+            </Button>
           </div>
         )}
 
-        <div className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Explore by category</h2>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {CATEGORIES.map((category) => (
-              <Link
-                key={category}
-                href={`/explore?category=${encodeURIComponent(category)}`}
-                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >
-                {category}
-              </Link>
-            ))}
+        <div className="mt-16 border-t border-line pt-10">
+          <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+            <div>
+              <h2 className="font-serif text-2xl text-ink">Explore by category</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Start with a field you know well, or browse the whole board.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((category) => (
+                <Link
+                  key={category}
+                  href={`/explore?category=${encodeURIComponent(category)}`}
+                  className="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink transition-colors hover:border-brand-300 hover:text-brand-800"
+                >
+                  {category}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </PageContainer>

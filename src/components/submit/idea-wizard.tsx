@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { ideaSchema, type IdeaInput } from "@/lib/validation/idea";
+import { cn } from "@/lib/utils";
 
 const platformOptions = [
   { label: "Web", value: "web" },
@@ -31,6 +32,21 @@ const stepTitles = [
   "Review and submit",
 ];
 
+const reviewLabels: Record<string, string> = {
+  appName: "App name",
+  shortSummary: "Short summary",
+  categoryId: "Category",
+  problem: "Problem",
+  audience: "Audience",
+  currentAlternatives: "Current alternatives",
+  features: "Key features",
+  differentiation: "Differentiation",
+  exampleApp: "Reference app",
+  platform: "Platform",
+  experience: "Experience",
+  accessibilityNotes: "Accessibility notes",
+};
+
 type Values = Record<string, string>;
 type Category = { id: string; name: string };
 
@@ -41,6 +57,7 @@ export function IdeaWizard() {
   const [message, setMessage] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [agreed, setAgreed] = useState(false);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     fetch("/api/v1/categories")
@@ -53,14 +70,30 @@ export function IdeaWizard() {
     setValues((current) => ({ ...current, [name]: value }));
   }
 
-  function field(name: string, label: string, options?: { textarea?: boolean; placeholder?: string }) {
+  function field(
+    name: string,
+    label: string,
+    options?: { textarea?: boolean; placeholder?: string },
+  ) {
     return (
       <div key={name}>
         <Label htmlFor={name}>{label}</Label>
         {options?.textarea ? (
-          <Textarea id={name} name={name} value={values[name] ?? ""} placeholder={options.placeholder} onChange={(e) => set(name, e.target.value)} />
+          <Textarea
+            id={name}
+            name={name}
+            value={values[name] ?? ""}
+            placeholder={options.placeholder}
+            onChange={(e) => set(name, e.target.value)}
+          />
         ) : (
-          <Input id={name} name={name} value={values[name] ?? ""} placeholder={options?.placeholder} onChange={(e) => set(name, e.target.value)} />
+          <Input
+            id={name}
+            name={name}
+            value={values[name] ?? ""}
+            placeholder={options?.placeholder}
+            onChange={(e) => set(name, e.target.value)}
+          />
         )}
         <FieldError>{errors[name]}</FieldError>
       </div>
@@ -130,20 +163,54 @@ export function IdeaWizard() {
     }
   }
 
+  function displayValue(key: string, value: string) {
+    if (key === "categoryId") {
+      return categories.find((category) => category.id === value)?.name ?? value;
+    }
+    if (key === "platform") {
+      return platformOptions.find((option) => option.value === value)?.label ?? value;
+    }
+    if (key === "experience") {
+      return experienceOptions.find((option) => option.value === value)?.label ?? value;
+    }
+    return value;
+  }
+
   return (
     <Card className="p-6 sm:p-8">
-      <ol className="mb-8 flex flex-wrap gap-2" aria-label="Submission progress">
-        {stepTitles.map((title, index) => (
-          <li key={title} className="flex items-center gap-2">
-            <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-medium ${index <= step ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-500"}`}>
-              {index < step ? <Check size={14} aria-hidden="true" /> : index + 1}
-            </span>
-            <span className={`hidden text-xs sm:inline ${index === step ? "font-medium text-slate-900" : "text-slate-500"}`}>{title}</span>
-          </li>
-        ))}
+      <ol className="mb-8 flex flex-wrap gap-x-1 gap-y-3" aria-label="Submission progress">
+        {stepTitles.map((title, index) => {
+          const complete = index < step;
+          const current = index === step;
+          return (
+            <li key={title} className="flex flex-1 items-center gap-2">
+              <span
+                className={cn(
+                  "grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-medium transition-colors",
+                  complete && "border-brand-700 bg-brand-700 text-white",
+                  current && "border-brand-700 bg-white text-brand-800",
+                  !complete && !current && "border-line bg-white text-muted",
+                )}
+              >
+                {complete ? <Check size={14} aria-hidden="true" /> : index + 1}
+              </span>
+              <span
+                className={cn(
+                  "hidden text-xs sm:inline",
+                  current ? "font-medium text-ink" : "text-muted",
+                )}
+              >
+                {title}
+              </span>
+            </li>
+          );
+        })}
       </ol>
 
-      <h2 className="text-xl font-semibold text-slate-900">{stepTitles[step]}</h2>
+      <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
+        Step {step + 1} of {stepTitles.length}
+      </p>
+      <h2 className="mt-1 font-serif text-2xl text-ink">{stepTitles[step]}</h2>
 
       <div className="mt-6 space-y-5">
         {step === 0 && (
@@ -152,10 +219,17 @@ export function IdeaWizard() {
             {field("shortSummary", "Short summary (max 160 characters)", { textarea: true })}
             <div>
               <Label htmlFor="categoryId">Category</Label>
-              <Select id="categoryId" name="categoryId" value={values.categoryId ?? ""} onChange={(e) => set("categoryId", e.target.value)}>
+              <Select
+                id="categoryId"
+                name="categoryId"
+                value={values.categoryId ?? ""}
+                onChange={(e) => set("categoryId", e.target.value)}
+              >
                 <option value="">Select a category</option>
                 {categories.map((category) => (
-                  <option key={category.id} value={category.id}>{category.name}</option>
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
                 ))}
               </Select>
               <FieldError>{errors.categoryId}</FieldError>
@@ -166,12 +240,17 @@ export function IdeaWizard() {
           <>
             {field("problem", "What problem would this app solve?", { textarea: true })}
             {field("audience", "Who would benefit most?", { textarea: true })}
-            {field("currentAlternatives", "How do people solve this today? (optional)", { textarea: true })}
+            {field("currentAlternatives", "How do people solve this today? (optional)", {
+              textarea: true,
+            })}
           </>
         )}
         {step === 2 && (
           <>
-            {field("features", "Key features — separate up to five with commas", { textarea: true, placeholder: "Feature one, Feature two" })}
+            {field("features", "Key features — separate up to five with commas", {
+              textarea: true,
+              placeholder: "Feature one, Feature two",
+            })}
             {field("differentiation", "What makes it different?", { textarea: true })}
             {field("exampleApp", "Example of an existing app (optional)")}
           </>
@@ -180,59 +259,104 @@ export function IdeaWizard() {
           <>
             <div>
               <Label htmlFor="platform">Intended platform</Label>
-              <Select id="platform" name="platform" value={values.platform ?? ""} onChange={(e) => set("platform", e.target.value)}>
+              <Select
+                id="platform"
+                name="platform"
+                value={values.platform ?? ""}
+                onChange={(e) => set("platform", e.target.value)}
+              >
                 <option value="">Select a platform</option>
-                {platformOptions.map((platform) => <option key={platform.value} value={platform.value}>{platform.label}</option>)}
+                {platformOptions.map((platform) => (
+                  <option key={platform.value} value={platform.value}>
+                    {platform.label}
+                  </option>
+                ))}
               </Select>
             </div>
             <div>
               <Label htmlFor="experience">Preferred experience</Label>
-              <Select id="experience" name="experience" value={values.experience ?? ""} onChange={(e) => set("experience", e.target.value)}>
+              <Select
+                id="experience"
+                name="experience"
+                value={values.experience ?? ""}
+                onChange={(e) => set("experience", e.target.value)}
+              >
                 <option value="">Select an experience</option>
-                {experienceOptions.map((experience) => <option key={experience.value} value={experience.value}>{experience.label}</option>)}
+                {experienceOptions.map((experience) => (
+                  <option key={experience.value} value={experience.value}>
+                    {experience.label}
+                  </option>
+                ))}
               </Select>
             </div>
-            {field("accessibilityNotes", "Accessibility or language requirements (optional)", { textarea: true })}
+            {field("accessibilityNotes", "Accessibility or language requirements (optional)", {
+              textarea: true,
+            })}
           </>
         )}
         {step === 4 && (
           <>
-          <dl className="grid gap-3 rounded-lg bg-slate-50 p-5 text-sm">
-            {Object.entries(values).map(([key, value]) => (
-              <div key={key} className="grid gap-1 sm:grid-cols-[180px_1fr]">
-                <dt className="text-slate-500">{key}</dt>
-                <dd className="whitespace-pre-line text-slate-800">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-4 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(event) => setAgreed(event.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300"
-            />
-            <span>
-              I confirm this idea is my own and I agree to the{" "}
-              <a className="text-brand-700 hover:underline" href="/terms" target="_blank" rel="noreferrer">
-                submission guidelines
-              </a>
-              .
-            </span>
-          </label>
-          <FieldError>{errors.agreed}</FieldError>
+            <dl className="divide-y divide-line rounded-md border border-line bg-paper/60 px-5">
+              {Object.entries(values).map(([key, value]) => (
+                <div key={key} className="grid gap-1 py-3 sm:grid-cols-[170px_1fr]">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+                    {reviewLabels[key] ?? key}
+                  </dt>
+                  <dd className="whitespace-pre-line text-sm text-ink">
+                    {displayValue(key, value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <label className="flex items-start gap-3 rounded-md border border-line p-4 text-sm leading-6 text-ink">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-line accent-brand-700"
+              />
+              <span>
+                I confirm this idea is my own and I agree to the{" "}
+                <a
+                  className="font-medium text-brand-700 hover:underline"
+                  href="/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  submission guidelines
+                </a>
+                .
+              </span>
+            </label>
+            <FieldError>{errors.agreed}</FieldError>
           </>
         )}
       </div>
 
-      {message && <p className="mt-6 rounded-lg bg-brand-50 p-3 text-sm text-brand-800">{message}</p>}
+      {message && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-6 rounded-md bg-brand-50 p-3 text-sm text-brand-800"
+        >
+          {message}
+        </p>
+      )}
 
-      <div className="mt-8 flex justify-between gap-3">
-        <Button variant="secondary" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>
+      <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-6">
+        <Button
+          variant="secondary"
+          onClick={() => setStep((value) => Math.max(0, value - 1))}
+          disabled={step === 0}
+        >
           <ArrowLeft size={15} aria-hidden="true" /> Back
         </Button>
         {step < 4 ? (
-          <Button onClick={() => { if (validateCurrentStep()) setStep((value) => value + 1); }}>
+          <Button
+            onClick={() => {
+              if (validateCurrentStep()) setStep((value) => value + 1);
+            }}
+          >
             Continue <ArrowRight size={15} aria-hidden="true" />
           </Button>
         ) : (
